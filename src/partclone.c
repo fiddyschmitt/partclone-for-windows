@@ -914,6 +914,24 @@ void close_ncurses() {
  */
 void open_log(char* source) {
 	msg = fopen(source,"w");
+#ifdef __CYGWIN__
+	if (msg == NULL) {
+		/* Standalone Windows deployments have no /var/log; fall back
+		 * to the Windows TEMP directory, then to the current dir. */
+		static char fallback[PATH_MAX];
+		char *tmpdir = getenv("TMPDIR");
+		if (tmpdir == NULL)
+			tmpdir = getenv("TEMP");
+		if (tmpdir == NULL)
+			tmpdir = getenv("TMP");
+		if (tmpdir != NULL) {
+			snprintf(fallback, sizeof(fallback), "%s/partclone.log", tmpdir);
+			msg = fopen(fallback, "w");
+		}
+		if (msg == NULL)
+			msg = fopen("partclone.log", "w");
+	}
+#endif
 	if (msg == NULL) {
 		fprintf(stderr, "open logfile %s error\n", source);
 		exit(1);
