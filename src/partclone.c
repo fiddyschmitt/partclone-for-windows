@@ -20,6 +20,12 @@
 #define _LARGEFILE64_SOURCE
 #endif
 #include <features.h>
+#if defined(__CYGWIN__)
+#define WIN32_LEAN_AND_MEAN
+#include <windows.h>
+#include <winioctl.h>
+#include <io.h>
+#endif
 #include <fcntl.h>
 #include <unistd.h>
 #include <sys/stat.h>
@@ -1858,6 +1864,20 @@ int open_target(char* target, cmd_opt* opt) {
 		log_mesg(1, 1, 1, debug, "%s,%s,%i: directory %s exist\n", __FILE__, __func__, __LINE__, target);
 	    }
 	}
+
+#if defined(__CYGWIN__)
+	/* Raw-file restore on NTFS: the open above resets file attributes, so a
+	   pre-created sparse target loses its sparse flag and every hole between
+	   scattered block writes would allocate on disk (a 2 TB device with 44 GB
+	   used would demand 2 TB of real space). Re-apply the sparse flag so only
+	   written blocks allocate. Harmless on non-NTFS or if the ioctl fails. */
+	if (ret != -1 && opt->restore_raw_file) {
+		HANDLE h = (HANDLE) get_osfhandle(ret);
+		DWORD sparse_bytes = 0;
+		if (h != INVALID_HANDLE_VALUE)
+			DeviceIoControl(h, FSCTL_SET_SPARSE, NULL, 0, NULL, 0, &sparse_bytes, NULL);
+	}
+#endif
 
 	return ret;
 }
