@@ -91,3 +91,9 @@ docs/partclone.restore.8
 /libtool
 po/insert-header.sed
 
+# --- Windows (Cygwin) build additions ---
+*.exe
+*.dll
+/_deps/
+/dist/
+/out/
