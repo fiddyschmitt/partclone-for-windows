@@ -2,6 +2,11 @@
 #ifndef __BITOPS_H__
 #define __BITOPS_H__
 
+#ifdef __CYGWIN__
+/* Cygwin strings.h declares a non-static fls(); avoid the clash */
+#define fls xfs_local_fls
+#endif
+
 /*
  * fls: find last bit set.
  */

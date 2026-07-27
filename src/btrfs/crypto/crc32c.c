@@ -16,7 +16,7 @@
 static uint32_t crc32c_ref(uint32_t crc, unsigned char const *data, uint32_t length);
 static uint32_t (*crc32c_impl)(uint32_t crc, unsigned char const *data, uint32_t length) = crc32c_ref;
 
-#ifdef __x86_64__
+#if defined(__x86_64__) && !defined(__CYGWIN__)
 
 /* asmlinkage */ unsigned int crc_pcl(const unsigned char *buffer, unsigned int len, unsigned int crc_init);
 static unsigned int crc32c_pcl(uint32_t crc, unsigned char const *data, uint32_t len) {
