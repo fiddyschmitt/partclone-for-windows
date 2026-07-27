@@ -6,9 +6,11 @@
 #include "libxfs_priv.h"
 #include "libxfs.h"
 #include "libxfs/xfile.h"
+#ifndef __CYGWIN__
 #include <linux/memfd.h>
+#endif
 #include <sys/mman.h>
-#ifndef HAVE_MEMFD_CREATE
+#if !defined(HAVE_MEMFD_CREATE) && !defined(__CYGWIN__)
 #include <sys/syscall.h>
 #endif
 #include <sys/types.h>
@@ -46,10 +48,30 @@
  * one here.
  */
 #ifndef HAVE_MEMFD_CREATE
+#ifdef __CYGWIN__
+/* Cygwin: no memfd; emulate with an unlinked temp file */
+#ifndef MFD_CLOEXEC
+# define MFD_CLOEXEC	0x0001U
+#endif
+#ifndef O_TMPFILE
+# define O_TMPFILE	0
+#endif
+static int memfd_create(const char *name, unsigned int flags)
+{
+	char tmpl[] = "/tmp/libxfsXXXXXX";
+	int fd = mkostemp(tmpl, O_CLOEXEC);
+
+	(void)name; (void)flags;
+	if (fd >= 0)
+		unlink(tmpl);
+	return fd;
+}
+#else
 static int memfd_create(const char *name, unsigned int flags)
 {
 	return syscall(SYS_memfd_create, name, flags);
 }
+#endif
 #endif
 
 /*

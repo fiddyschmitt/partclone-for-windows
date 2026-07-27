@@ -15,6 +15,9 @@
 #include <stdio.h>
 #include <unistd.h>
 #include <pthread.h>
+#ifdef __CYGWIN__
+#define lseek64 lseek
+#endif
 #include "xfs/libxfs.h"
 #include "partclone.h"
 #include "xfsclone.h"

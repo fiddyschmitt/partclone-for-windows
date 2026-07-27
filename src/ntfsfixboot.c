@@ -34,12 +34,22 @@ along with this program.  If not, see <http://www.gnu.org/licenses/>.
 #include <stdarg.h>
 #include <string.h>
 #include <stdlib.h>
+#ifdef __CYGWIN__
+#define lseek64 lseek
+typedef off_t off64_t;
+#include <cygwin/hdreg.h>
+#else
 #include <linux/hdreg.h>
+#endif
 #include <sys/types.h>
 #include <sys/ioctl.h>
 #include <unistd.h>
 #include <fcntl.h>
+#ifdef __CYGWIN__
+#include <cygwin/fs.h>
+#else
 #include <linux/fs.h>
+#endif
 #include <stdint.h>
 
 int flip(void *p, int size) {
