@@ -74,7 +74,9 @@ sed -i -e 's/^am__append_1 = win32_io.c/am__append_1 = unix_io.c/' \
 	libntfs-3g/Makefile
 
 make -j"$(nproc)" -C libntfs-3g >/dev/null
-make -C libntfs-3g install >/dev/null
+# rootlibdir defaults to /lib; its install hook then tries to move .so files
+# around, which don't exist on Cygwin (DLLs). Same dir = hook no-ops.
+make -C libntfs-3g install rootlibdir=/usr/local/lib >/dev/null
 make -C include install >/dev/null
 mkdir -p /usr/local/lib/pkgconfig
 cp libntfs-3g/libntfs-3g.pc /usr/local/lib/pkgconfig/

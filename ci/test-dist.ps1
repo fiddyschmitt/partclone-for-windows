@@ -1,15 +1,22 @@
-# ci/test-dist.ps1 — verify the packaged distribution folder is self-contained.
+# ci/test-dist.ps1 - verify the packaged distribution folder is self-contained.
 #
 # Runs the staged dist binaries from plain PowerShell (outside Cygwin), which
 # is exactly how end users run them: DLL resolution must work from the dist
 # folder alone. A missing DLL makes the process die with no output, which
 # every check below catches.
+#
+# NOTE: keep this file ASCII-only; Windows PowerShell 5.1 reads BOM-less
+# files as ANSI and non-ASCII characters corrupt the parse.
 
-$ErrorActionPreference = 'Stop'
+# 'Continue', not 'Stop': some tools legitimately print to stderr (e.g.
+# partclone.info rejects --version), and Windows PowerShell 5.1 turns native
+# stderr into error records. Failures are tracked explicitly instead.
+$ErrorActionPreference = 'Continue'
 $root = Split-Path -Parent $PSScriptRoot
+if (-not (Test-Path "$root\out")) { throw "out\ missing - run ci/build.sh first" }
 
 $dist = Get-ChildItem -Directory "$root\out" -Filter 'partclone-*-win-x64' | Select-Object -First 1
-if (-not $dist) { throw "no staged dist folder under out\ — run ci/build.sh first" }
+if (-not $dist) { throw "no staged dist folder under out\ - run ci/build.sh first" }
 Write-Host "Testing dist: $($dist.FullName)"
 
 $failures = @()
@@ -17,9 +24,12 @@ Push-Location $dist.FullName
 try {
     foreach ($exe in Get-ChildItem *.exe) {
         # partclone tools answer --version; ntfsprogs tools print usage when
-        # run bare. Either way we must get *output mentioning the tool*.
-        $out = if ($exe.Name -like 'partclone.*') { & ".\$($exe.Name)" --version 2>&1 | Out-String }
-               else { & ".\$($exe.Name)" 2>&1 | Out-String }
+        # run bare. Either way we must get output mentioning the tool.
+        if ($exe.Name -like 'partclone.*') {
+            $out = & ".\$($exe.Name)" --version 2>&1 | Out-String
+        } else {
+            $out = & ".\$($exe.Name)" 2>&1 | Out-String
+        }
         if ($out -notmatch 'artclone|[Uu]sage|NTFS|ntfs') {
             $failures += "$($exe.Name): no recognizable output (missing DLL?)`n$out"
         } else {
@@ -37,7 +47,7 @@ try {
         if ($LASTEXITCODE -ne 0) { $failures += "dist chkimg failed ($LASTEXITCODE)" }
         else { Write-Host "  ok  functional clone + chkimg from PowerShell" }
     } else {
-        Write-Host "  (skipping functional test: out\test\ext4.fs not present — run ci/test.sh first)"
+        Write-Host "  (skipping functional test: out\test\ext4.fs not present - run ci/test.sh first)"
     }
 }
 finally { Pop-Location }
