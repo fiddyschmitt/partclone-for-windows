@@ -27,3 +27,8 @@ po/Makefile.in.in export-ignore
 
 src/version.h export-subst
 toolbox export-subst
+
+# Windows build: never convert line endings. This tree is built by Cygwin
+# tools that require LF, and CI checks out on Windows runners where
+# autocrlf=true would corrupt shell scripts.
+* -text

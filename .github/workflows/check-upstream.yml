@@ -1,0 +1,51 @@
+name: check-upstream
+
+on:
+  schedule:
+    - cron: '23 5 * * *'   # daily
+  workflow_dispatch:
+
+permissions:
+  issues: write
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Compare upstream release with ours
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          latest=$(gh api repos/Thomas-Tsai/partclone/releases/latest --jq .tag_name)
+          echo "Upstream latest release: $latest"
+
+          if gh release list -R "$REPO" --json tagName --jq '.[].tagName' | grep -q "^v${latest}-win"; then
+            echo "A v${latest}-win* release already exists — up to date."
+            exit 0
+          fi
+
+          title="Upstream partclone $latest released"
+          existing=$(gh issue list -R "$REPO" --state all --search "in:title \"$title\"" --json number --jq 'length')
+          if [ "$existing" != "0" ]; then
+            echo "Issue for $latest already exists — nothing to do."
+            exit 0
+          fi
+
+          gh issue create -R "$REPO" --title "$title" --body "$(cat <<EOF
+          Upstream partclone released [\`$latest\`](https://github.com/Thomas-Tsai/partclone/releases/tag/$latest), and this repo has no \`v$latest-win*\` release yet.
+
+          Release checklist:
+
+          1. \`ci/update-to.sh $latest\` (rebases the \`windows\` branch; resolve any conflicts)
+          2. \`ci/build.sh && ci/test.sh\` locally, or just rely on the \`build\` workflow after pushing
+          3. \`git push --force-with-lease origin windows\`
+          4. Run the **build-release** workflow with \`version=$latest\` and \`publish=true\`
+             (\`gh workflow run build-release.yml -f version=$latest -f publish=true\`)
+
+          This issue was opened automatically by the \`check-upstream\` workflow.
+          EOF
+          )"
+          echo "Opened issue: $title"

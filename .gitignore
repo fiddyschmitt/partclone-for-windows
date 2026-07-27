@@ -96,3 +96,9 @@ po/insert-header.sed
 # Tool-generated knowledge graph artifacts
 .ua/
 
+# --- Windows (Cygwin) build additions ---
+*.exe
+*.dll
+/_deps/
+/dist/
+/out/
