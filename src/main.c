@@ -292,7 +292,7 @@ int main(int argc, char **argv) {
 		/// check the dest partition size.
 		if (target_stdout)
 			;
-		else if (opt.restore_raw_file)
+		else if (opt.restore_raw_file && opt.check)
 			check_free_space(target, fs_info.device_size);
 		else if ((opt.check) && (opt.blockfile == 0))
 			check_size(&dfw, fs_info.device_size);
