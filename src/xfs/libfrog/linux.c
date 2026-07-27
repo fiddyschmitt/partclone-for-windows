@@ -33,6 +33,28 @@ static int max_block_alignment;
 
 #define PROC_MOUNTED	"/proc/mounts"
 
+#ifdef __CYGWIN__
+#ifndef MNTOPT_RO
+# define MNTOPT_RO	"ro"
+#endif
+/* Cygwin's mntent.h has no hasmntopt(); minimal equivalent */
+static char *hasmntopt(const struct mntent *mnt, const char *opt)
+{
+	char	*s = mnt->mnt_opts;
+	size_t	len = strlen(opt);
+
+	while (s && *s) {
+		if (!strncmp(s, opt, len) &&
+		    (s[len] == '\0' || s[len] == ',' || s[len] == '='))
+			return s;
+		s = strchr(s, ',');
+		if (s)
+			s++;
+	}
+	return NULL;
+}
+#endif
+
 /*
  * Check if the filesystem is mounted.  Be verbose if asked, and
  * optionally restrict check to /writable/ mounts (i.e. RO is OK)
@@ -169,8 +191,12 @@ platform_flush_device(
 	if (ret)
 		return ret;
 
+#ifdef __CYGWIN__
+	/* No BLKFLSBUF on Cygwin; the fsync() above is the best we can do */
+#else
 	if (S_ISBLK(st.st_mode))
 		return ioctl(fd, BLKFLSBUF, 0);
+#endif
 
 	return 0;
 }

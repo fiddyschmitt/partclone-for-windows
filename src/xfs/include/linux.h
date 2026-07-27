@@ -27,17 +27,38 @@
 #include <asm/types.h>
 #include <mntent.h>
 #include <fcntl.h>
+#ifdef __CYGWIN__
+/* Cygwin: fallocate() and FALLOC_FL_* come from <fcntl.h>; BLK* from <cygwin/fs.h> */
+#include <cygwin/fs.h>
+#ifndef __bitwise
+#define __bitwise
+#endif
+#ifndef __force
+#define __force
+#endif
+typedef long __kernel_long_t;
+typedef unsigned long __kernel_ulong_t;
+#else
 #include <linux/falloc.h>
+#endif
 #ifdef OVERRIDE_SYSTEM_FSXATTR
 # define fsxattr sys_fsxattr
 #endif
+#ifndef __CYGWIN__
 #include <linux/fs.h> /* fsxattr defintion for new kernels */
+#endif
 #ifdef OVERRIDE_SYSTEM_FSXATTR
 # undef fsxattr
 #endif
 #include <unistd.h>
 #include <assert.h>
+#ifdef __CYGWIN__
+#ifndef XFS_SUPER_MAGIC
+#define XFS_SUPER_MAGIC 0x58465342 /* XFSB */
+#endif
+#else
 #include <linux/magic.h> /* super block magic numbers */
+#endif
 
 static __inline__ int xfsctl(const char *path, int fd, int cmd, void *p)
 {
@@ -138,11 +159,19 @@ platform_discard_blocks(int fd, uint64_t start, uint64_t len)
 	return 0;
 }
 
+#ifndef EUCLEAN
+#define EUCLEAN		117	/* Linux value; Cygwin does not define it */
+#endif
+
 #define ENOATTR		ENODATA	/* Attribute not found */
 #define EFSCORRUPTED	EUCLEAN	/* Filesystem is corrupted */
 #define EFSBADCRC	EBADMSG	/* Bad CRC detected */
 
+#ifdef __CYGWIN__
+typedef loff_t		xfs_off_t;
+#else
 typedef off_t		xfs_off_t;
+#endif
 typedef uint64_t	xfs_ino_t;
 typedef uint32_t	xfs_dev_t;
 typedef int64_t		xfs_daddr_t;
@@ -233,6 +262,9 @@ struct fsxattr {
 #endif
 
 /* Atomic Write */
+#ifdef __CYGWIN__
+typedef int __kernel_rwf_t;
+#endif
 #ifndef RWF_ATOMIC
 #define RWF_ATOMIC	((__kernel_rwf_t)0x00000040)
 #endif

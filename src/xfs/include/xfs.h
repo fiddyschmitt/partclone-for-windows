@@ -5,7 +5,7 @@
 #ifndef __XFS_H__
 #define __XFS_H__
 
-#if defined(__linux__)
+#if defined(__linux__) || defined(__CYGWIN__)
 #include <xfs/linux.h>
 #else
 # error unknown platform... have fun porting!

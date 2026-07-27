@@ -41,7 +41,11 @@
 #include <inttypes.h>
 #include <assert.h>
 #include "gettext.h"
+#ifdef __CYGWIN__
+#include <cygwin/fs.h>
+#else
 #include <linux/fs.h>
+#endif
 #include <sys/types.h>
 #include <dirent.h>
 #define _(STRING) gettext(STRING)
@@ -55,6 +59,13 @@
 #endif
 #if defined(linux) && defined(_IOR) && !defined(BLKGETSIZE64)
 #define BLKGETSIZE64    _IOR(0x12,114,size_t)   /* Get device size in bytes. */
+#endif
+
+#ifndef O_LARGEFILE
+#define O_LARGEFILE 0
+#endif
+#ifndef O_DIRECT
+#define O_DIRECT 0
 #endif
 
 unsigned long long      rescue_write_size;
