@@ -1,0 +1,41 @@
+name: build
+
+on:
+  push:
+    branches: [windows]
+  pull_request:
+    branches: [windows]
+
+jobs:
+  build-test:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install Cygwin
+        uses: cygwin/cygwin-install-action@v6
+        with:
+          packages: >-
+            gcc-core gcc-g++ make automake autoconf libtool pkg-config git
+            patch wget zip bison flex gettext-devel libuuid-devel libssl-devel
+            zlib-devel libzstd-devel libxxhash-devel libncurses-devel
+            libext2fs-devel libcom_err-devel libblkid-devel e2fsprogs
+
+      - name: Build (Cygwin)
+        shell: cmd
+        run: C:\cygwin\bin\bash.exe --login -o igncr -c "cd $(cygpath '%GITHUB_WORKSPACE%') && ci/build.sh"
+
+      - name: Test (Cygwin)
+        shell: cmd
+        run: C:\cygwin\bin\bash.exe --login -o igncr -c "cd $(cygpath '%GITHUB_WORKSPACE%') && ci/test.sh"
+
+      - name: Test packaged binaries (PowerShell)
+        shell: pwsh
+        run: ./ci/test-dist.ps1
+
+      - name: Upload zip artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: partclone-windows-zip
+          path: out/*.zip
+          if-no-files-found: error

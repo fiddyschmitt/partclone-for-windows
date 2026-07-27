@@ -1,31 +1,98 @@
-# build outputs
+# Backup and swap files
+*~
+*.swp
+
+# Autotools generated files
+/aclocal.m4
+/autom4te.cache/
+/compile
+/config.guess
+/config.h
+/config.h.in
+/config.log
+/config.rpath
+/config.status
+/config.sub
+/configure
+/depcomp
+/install-sh
+/ltmain.sh
+Makefile
+Makefile.in
+/missing
+/stamp-h1
+/test-driver
+/m4/
+
+# Libtool and object files
 *.o
 *.lo
 *.la
-*.exe
-.libs/
 .deps/
 .dirstamp
-Makefile
-Makefile.in
-/configure
-/config.*
-/aclocal.m4
-/autom4te.cache/
-/libtool
-/ltmain.sh
-/compile
-/depcomp
-/install-sh
-/missing
-/stamp-h1
-/config.rpath
-/m4/
+src/.libs/
+
+# Translation files
 po/*.gmo
-po/Makefile.in.in
 po/POTFILES
+po/Makefile
+po/Makefile.in
+po/Makefile.in.in
 po/stamp-po
-# windows build tree
+po/remove-potcdate.sed
+
+# Partclone specific generated files
+get_lib_version
+fail-mbr/fail-mbr.bin
+fail-mbr/fail-mbr.image
+*.plist
+clang_output_*
+*.exec
+*.nilfs2
+
+# Executables in src/
+src/partclone.apfs
+src/partclone.btrfs
+src/partclone.chkimg
+src/partclone.dd
+src/partclone.exfat
+src/partclone.extfs
+src/partclone.f2fs
+src/partclone.fat
+src/partclone.fstype
+src/partclone.hfsp
+src/partclone.imager
+src/partclone.imgfuse
+src/partclone.info
+src/partclone.jfs
+src/partclone.minix
+src/partclone.nilfs2
+src/partclone.ntfs
+src/partclone.ntfsfixboot
+src/partclone.reiser4
+src/partclone.reiserfs
+src/partclone.restore
+src/partclone.ufs
+src/partclone.vmfs
+src/partclone.vmfs5
+src/partclone.xfs
+
+# Generated man pages
+docs/partclone.8
+docs/partclone.chkimg.8
+docs/partclone.dd.8
+docs/partclone.fstype.8
+docs/partclone.info.8
+docs/partclone.ntfsfixboot.8
+docs/partclone.restore.8
+
+# Manually added generated files
+/libtool
+po/insert-header.sed
+
+# --- Windows (Cygwin) build additions ---
+*.exe
+*.dll
 /_deps/
 /dist/
 /out/
