@@ -22,7 +22,11 @@
 #include <string.h>
 #include <unistd.h>
 #include <sys/types.h>
+#ifdef __CYGWIN__
+#include <sys/types.h>
+#else
 #include <linux/types.h>
+#endif
 
 #include "partclone.h"
 #include "hfsplusclone.h"

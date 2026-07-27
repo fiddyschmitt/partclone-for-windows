@@ -23,7 +23,11 @@
 #include <string.h>
 #include <unistd.h>
 #include <sys/types.h>
+#ifdef __CYGWIN__
+#include <sys/types.h>
+#else
 #include <linux/types.h>
+#endif
 #include <errno.h>
 
 #define NTFS_DO_NOT_CHECK_ENDIANS

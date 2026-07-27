@@ -39,6 +39,20 @@
 #include <stdarg.h>
 #include <features.h>
 
+#ifdef __CYGWIN__
+#include <limits.h>
+#include <unistd.h>
+#ifndef EUCLEAN
+#define EUCLEAN		117	/* Linux value; Cygwin does not define it */
+#endif
+/* Linux readahead(2) does not exist on Cygwin; harmless no-op */
+static inline ssize_t readahead(int fd, off_t offset, size_t count)
+{
+	(void)fd; (void)offset; (void)count;
+	return 0;
+}
+#endif
+
 /*
  * Glibc supports backtrace, some other libc implementations don't but need to
  * be more careful detecting proper glibc.
