@@ -4,7 +4,7 @@ Windows (x64) builds of [partclone](https://partclone.org), the partition
 imaging tool behind Clonezilla. Built with Cygwin, so the tools work as they
 do on Linux, including device paths like `/dev/sdb2`.
 
-**[⬇ Download the latest release zip](https://github.com/fiddyschmitt/partclone-for-windows/releases/latest)**,
+**[Download the latest release zip](https://github.com/fiddyschmitt/partclone-for-windows/releases/latest)**,
 unzip it anywhere, and run the tools from PowerShell or cmd. No installation
 or Cygwin needed.
 
@@ -32,8 +32,8 @@ Supports NTFS, ext2/3/4, FAT, exFAT, btrfs, XFS, HFS+, APFS, F2FS and minix,
 plus `partclone.dd` for sector-by-sector copies of anything else. The zip also
 includes `mkntfs`, `ntfsfix` and `ntfsinfo`.
 
-> ⚠️ `/dev/...` access needs an elevated terminal. Take a volume offline in
-> `diskpart` before backing it up or restoring onto it: there's no
+> **Warning:** `/dev/...` access needs an elevated terminal. Take a volume
+> offline in `diskpart` before backing it up or restoring onto it: there's no
 > VSS/snapshot support, and partclone can't tell when Windows is using a
 > volume. The README inside the zip has more usage and safety notes.
 
