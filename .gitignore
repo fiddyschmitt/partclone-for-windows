@@ -102,3 +102,4 @@ po/insert-header.sed
 /_deps/
 /dist/
 /out/
+/.vs/
