@@ -15,8 +15,12 @@ $ErrorActionPreference = 'Continue'
 $root = Split-Path -Parent $PSScriptRoot
 if (-not (Test-Path "$root\out")) { throw "out\ missing - run ci/build.sh first" }
 
-$dist = Get-ChildItem -Directory "$root\out" -Filter 'partclone-*-win-x64' | Select-Object -First 1
-if (-not $dist) { throw "no staged dist folder under out\ - run ci/build.sh first" }
+# Pick the dist for the version in configure.ac (same detection as
+# ci/build.sh), not whichever older build sorts first under out\.
+$ver = [regex]::Match((Get-Content "$root\configure.ac" -Raw -ErrorAction Stop), '[0-9]+\.[0-9]+\.[0-9]+').Value
+if (-not $ver) { throw "cannot determine partclone version from configure.ac" }
+$dist = Get-Item -LiteralPath "$root\out\partclone-$ver-win-x64" -ErrorAction SilentlyContinue
+if (-not $dist) { throw "no staged dist folder out\partclone-$ver-win-x64 - run ci/build.sh first" }
 Write-Host "Testing dist: $($dist.FullName)"
 
 $failures = @()
