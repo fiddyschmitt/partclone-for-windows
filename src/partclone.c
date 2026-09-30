@@ -1354,13 +1354,21 @@ int check_size(int* ret, unsigned long long size) {
  *
  * See the docstring in partclone.h for full semantics.
  */
-__attribute__((weak)) int post_clone_fixup(int* dfw, file_system_info fs_info, cmd_opt opt)
+#if !defined(__CYGWIN__) || !defined(HFSPLUS)
+/* Cygwin: PE/COFF weak definitions don't satisfy references from other
+   objects (ld leaves post_clone_fixup undefined), so the default is a plain
+   definition there, left out of the HFS+ tool, which provides its own. */
+#ifndef __CYGWIN__
+__attribute__((weak))
+#endif
+int post_clone_fixup(int* dfw, file_system_info fs_info, cmd_opt opt)
 {
 	(void)dfw;
 	(void)fs_info;
 	(void)opt;
 	return 0;
 }
+#endif
 
 /// remove DIR, copy from http://stackoverflow.com/questions/2256945/removing-a-non-empty-directory-programmatically-in-c-or-c
 int remove_directory(const char *path)
