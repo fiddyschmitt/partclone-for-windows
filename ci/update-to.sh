@@ -12,6 +12,12 @@ git remote get-url upstream >/dev/null 2>&1 || \
 	git remote add upstream https://github.com/Thomas-Tsai/partclone.git
 git fetch upstream --tags
 
+# Our "* -text" .gitattributes only comes back partway through the rebase, so
+# Git for Windows' default autocrlf=true would write CRLF into files checked
+# out before then (breaking Cygwin scripts). Set in repo config, not with -c,
+# so it also covers `git rebase --continue` after a conflict.
+git config core.autocrlf false
+
 # ^{commit} peels upstream's occasionally-odd annotated tag objects.
 git rebase "refs/tags/$VER^{commit}"
 
