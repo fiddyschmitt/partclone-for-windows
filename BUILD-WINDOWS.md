@@ -62,7 +62,8 @@ includes (cygwin/fs.h, cygwin/hdreg.h), `O_DIRECT`/`O_LARGEFILE`/`lseek64`/
 file, `hasmntopt`, `EUCLEAN`, `fls` rename), f2fs Linux-only feature defines
 removed from `src/Makefile.am`, exfat endian branch, `src/btrfs/cygwin-compat/`
 stub headers for `linux/*.h` + `asm/byteorder.h`, ELF-only crc32c assembly
-dropped, TEMP logfile fallback, and the two Windows feature tweaks
+dropped, a non-weak `post_clone_fixup` default (PE weak symbols don't resolve
+across objects), TEMP logfile fallback, and the two Windows feature tweaks
 (`-C`/`-W` free-space skip, NTFS sparse flag on `-W` targets).
 
 Build:
