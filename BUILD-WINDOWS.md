@@ -56,7 +56,7 @@ Builds clean under Cygwin: `./configure --disable-static && make install`.
 ## partclone itself
 
 All Cygwin portability changes are proper commits on the `windows` branch —
-`git log 0.3.47..windows -- src` shows them. Summary: guarded `linux/*.h`
+`git log <upstream-tag>..windows -- src` shows them. Summary: guarded `linux/*.h`
 includes (cygwin/fs.h, cygwin/hdreg.h), `O_DIRECT`/`O_LARGEFILE`/`lseek64`/
 `off64_t` fallbacks, XFS platform shims (memfd emulation via unlinked temp
 file, `hasmntopt`, `EUCLEAN`, `fls` rename), f2fs Linux-only feature defines
