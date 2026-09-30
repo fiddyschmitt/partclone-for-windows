@@ -17,21 +17,37 @@ ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 DEPS="$ROOT/_deps"
 OUT="$ROOT/out"
 
+# Fallbacks are Fedora's lookaside cache, which keeps the identical upstream
+# tarballs addressed by their SHA512 (update those with the version). Needed
+# since tuxera.com started answering GitHub-hosted runners with HTTP 403.
 NTFS3G_VER=2022.10.3
 NTFS3G_URL="https://tuxera.com/opensource/ntfs-3g_ntfsprogs-${NTFS3G_VER}.tgz"
 NTFS3G_SHA256=f20e36ee68074b845e3629e6bced4706ad053804cbaf062fbae60738f854170c
+NTFS3G_SHA512=891589483954423b19bef6e8a174fb4311ad92b6397a0db80f77c72b746bf18c2fa12457a571947f92755637a6bc784188920d4f017ae12a420819ab0d74af59
+NTFS3G_MIRROR="https://src.fedoraproject.org/repo/pkgs/ntfs-3g/ntfs-3g_ntfsprogs-${NTFS3G_VER}.tgz/sha512/${NTFS3G_SHA512}/ntfs-3g_ntfsprogs-${NTFS3G_VER}.tgz"
 
 URCU_VER=0.15.6
 URCU_URL="https://lttng.org/files/urcu/userspace-rcu-${URCU_VER}.tar.bz2"
 URCU_SHA256=850b192096eb11ebf2c70e8f97bc7da7479ee41da1bebeb44e3986908bac414f
+URCU_SHA512=53c28821dabfc1e8803c4299f6a9e589c9949d0062dd8aaa4aabb6d77641dfbd2b2c035c50680991d9f228499c12b9b23469044726a6ffce5e84f21f17cabff3
+URCU_MIRROR="https://src.fedoraproject.org/repo/pkgs/userspace-rcu/userspace-rcu-${URCU_VER}.tar.bz2/sha512/${URCU_SHA512}/userspace-rcu-${URCU_VER}.tar.bz2"
 
 say() { printf '\n=== %s ===\n' "$*"; }
 
-fetch() { # fetch <url> <dest> <sha256>
-	local url=$1 dest=$2 sha=$3
+fetch() { # fetch <dest> <sha256> <url>... (first URL whose file matches wins)
+	local dest=$1 sha=$2 url
+	shift 2
 	if [ ! -f "$dest" ]; then
 		say "Downloading $(basename "$dest")"
-		wget -q -O "$dest" "$url" || curl -sSLf -o "$dest" "$url"
+		for url in "$@"; do
+			if { wget -q -O "$dest.part" "$url" || curl -sSLf -o "$dest.part" "$url"; } &&
+			   echo "$sha  $dest.part" | sha256sum -c - >/dev/null 2>&1; then
+				mv "$dest.part" "$dest"
+				break
+			fi
+			echo "  failed: $url"
+		done
+		rm -f "$dest.part"
 	fi
 	echo "$sha  $dest" | sha256sum -c - >/dev/null
 }
@@ -47,7 +63,7 @@ mkdir -p "$DEPS" "$OUT"
 
 # ---------------------------------------------------------------- ntfs-3g --
 say "libntfs-3g + ntfsprogs $NTFS3G_VER"
-fetch "$NTFS3G_URL" "$DEPS/ntfs-3g_ntfsprogs-${NTFS3G_VER}.tgz" "$NTFS3G_SHA256"
+fetch "$DEPS/ntfs-3g_ntfsprogs-${NTFS3G_VER}.tgz" "$NTFS3G_SHA256" "$NTFS3G_URL" "$NTFS3G_MIRROR"
 rm -rf "$DEPS/ntfs-3g_ntfsprogs-${NTFS3G_VER}"
 tar -x -z -C "$DEPS" -f "$DEPS/ntfs-3g_ntfsprogs-${NTFS3G_VER}.tgz"
 pushd "$DEPS/ntfs-3g_ntfsprogs-${NTFS3G_VER}" >/dev/null
@@ -86,7 +102,7 @@ popd >/dev/null
 
 # ------------------------------------------------------------------- urcu --
 say "userspace-rcu $URCU_VER (for XFS)"
-fetch "$URCU_URL" "$DEPS/userspace-rcu-${URCU_VER}.tar.bz2" "$URCU_SHA256"
+fetch "$DEPS/userspace-rcu-${URCU_VER}.tar.bz2" "$URCU_SHA256" "$URCU_URL" "$URCU_MIRROR"
 rm -rf "$DEPS/userspace-rcu-${URCU_VER}"
 tar -x -j -C "$DEPS" -f "$DEPS/userspace-rcu-${URCU_VER}.tar.bz2"
 pushd "$DEPS/userspace-rcu-${URCU_VER}" >/dev/null
