@@ -41,6 +41,22 @@ truncate -s 64M ntfs.fs
 cmp payload.bin payload.ntfs.out
 ok "NTFS clone/restore, payload identical"
 
+echo "=== NTFS volume with a partial last block (-b copy, -W restore) ==="
+# The volume ends 1536 bytes into a 4 KiB block that holds the backup boot
+# sector. 0.3.53's -b copy aborted there with "source read ERROR" (fixed in
+# 0.3.56). No -F, so that any such error fails the test right away.
+tail_size=$((64*1024*1024 + 1536))
+truncate -s "$tail_size" tail.fs
+/usr/local/sbin/mkntfs -F -q tail.fs 2>/dev/null
+/usr/local/sbin/ntfscp -f tail.fs payload.bin /payload.bin
+truncate -s "$tail_size" tail.copy    # -b target: same size, like a real device
+"$S/partclone.ntfs.exe" -b -s tail.fs -O tail.copy -B -L tail_b.log 2>&1 | tail -1
+cmp tail.fs tail.copy
+"$S/partclone.ntfs.exe" -c -s tail.fs -O tail.img -B -L tail_c.log 2>&1 | tail -1
+"$S/partclone.restore.exe" -s tail.img -O tail.raw -W -C -B -L tail_r.log 2>&1 | tail -1
+cmp tail.fs tail.raw
+ok "NTFS partial last block: -b copy and -W restore byte-identical"
+
 echo "=== sparse -W -C raw-file restore ==="
 "$S/partclone.extfs.exe" -r -s ext4.img -O sparse.raw -W -C -F -B -L sparse.log 2>&1 | tail -1
 logical=$(stat -c %s sparse.raw)

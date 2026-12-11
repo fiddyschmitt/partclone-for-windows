@@ -90,7 +90,9 @@ corresponding-source pointers), then zips it.
 
 - `ci/test.sh` (Cygwin, uses `src/.libs` binaries): ext4 and NTFS
   clone/restore round-trips with random-payload verification (`debugfs` /
-  `ntfscp`+`ntfscat`), `e2fsck`, `chkimg`, and a sparse `-W -C` restore
+  `ntfscp`+`ntfscat`), `e2fsck`, `chkimg`, a `-b` copy and `-W -C` restore
+  of an NTFS volume whose last block is partial (both must match the source
+  byte for byte; 0.3.53's `-b` failed there), and a sparse `-W -C` restore
   check (full logical size, <50 % allocated).
 - `ci/test-dist.ps1` (plain PowerShell, uses the staged dist): runs every
   packaged exe and a functional clone+chkimg — this is the DLL-completeness
