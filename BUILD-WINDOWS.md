@@ -113,5 +113,9 @@ git push --force-with-lease origin windows
 gh workflow run build-release.yml -f version=<version> -f publish=true
 ```
 
+If `update-to.sh` warns that upstream added workflows, `git rm` them in the
+"ci: drop inherited upstream workflows" commit: only `build`,
+`build-release` and `check-upstream` belong in this repo.
+
 The daily `check-upstream` workflow opens an issue with this checklist
 whenever upstream publishes a release we haven't packaged.

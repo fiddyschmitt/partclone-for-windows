@@ -19,8 +19,26 @@ git fetch upstream --tags
 git config core.autocrlf false
 
 # ^{commit} peels upstream's occasionally-odd annotated tag objects.
-git rebase "refs/tags/$VER^{commit}"
+TAG="refs/tags/$VER^{commit}"
 
+# Workflows upstream added since our base come in with the rebase without a
+# conflict to flag them (unlike edits to the ones we delete), and would then
+# run in this repo: upstream's tag-check.yml, for one, runs on every tag push.
+NEW_WORKFLOWS=$(git diff --no-renames --name-only --diff-filter=A \
+	"$(git merge-base HEAD "$TAG")" "$TAG" -- .github/workflows)
+warn_new_workflows() {
+	[ -n "$NEW_WORKFLOWS" ] || return 0
+	echo
+	echo "WARNING: upstream added these workflows, which would run in this repo:"
+	echo "$NEW_WORKFLOWS" | sed 's/^/  /'
+	echo "git rm them in the \"ci: drop inherited upstream workflows\" commit"
+	echo "(with git rebase -i and 'edit' if the rebase doesn't stop there)."
+}
+warn_new_workflows
+
+git rebase "$TAG"
+
+warn_new_workflows
 cat <<EOF
 
 Rebased 'windows' onto upstream $VER.
